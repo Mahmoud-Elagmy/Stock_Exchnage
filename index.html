@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stockly</title>
+    <link rel="stylesheet" href="./CSS/master.css">
+    <link rel="stylesheet" href="./CSS/all.min.css">
+    <link rel="stylesheet" href="./CSS/normalize.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <img src="./assets/logo.png" alt="Logo">
+                <p>Stockly</p>
+            </div>
+            <nav>
+                <ul>
+                    <li class="dashboardnav active"><a href="#dashboard">Dashboard</a></li>
+                    <li class="forecastnav"><a href="#forecast">Forecast</a></li>
+                    <li class="sectorsnav"><a href="#sectors">Sectors</a></li>
+                    <li><span></span></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <div class="dashboard" id="dashboard">
+        <div class="container">
+            <div class="box">
+                <h4>Current Balance</h4>
+                <p></p>
+                <p>Avaialbe to invest</p>
+            </div>
+            <div class="box chart">
+                <h4>Portifolio value</h4>
+                <div class="chart-wrapper">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+            </div>
+            <div class="box shares">
+                <h4>Your Shares</h4>
+                <ul>
+                </ul>
+            </div>
+            <div class="box top">
+                <h4>Top Performing Stocks</h4>
+                <div class="topone">
+                    <img src="" alt="Logo" class="logo">
+                    <span class="name"></span>
+                    <span class="change"></span>
+                    <span class="price"></span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="topPerformersChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sectors" id="sectors">
+        <div class="container">
+            <div class="box" data-sector="Tech & AI" data-symbols="AAPL,MSFT,NVDA,GOOGL,META,AVGO,ORCL,AMD">
+                <div class="box-header">
+                    <h4>Tech &amp; AI</h4>
+                </div>
+                <h5>Top Companies</h5>
+                <ul class="company-list">
+                    <li><img src="https://financialmodelingprep.com/image-stock/AAPL.png" alt="AAPL"><span>Apple</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/MSFT.png"
+                            alt="MSFT"><span>Microsoft</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/NVDA.png" alt="NVDA"><span>NVIDIA</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/GOOGL.png"
+                            alt="GOOGL"><span>Google</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/META.png" alt="META"><span>Meta</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/AVGO.png"
+                            alt="AVGO"><span>Broadcom</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/ORCL.png" alt="ORCL"><span>Oracle</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/AMD.png" alt="AMD"><span>AMD</span></li>
+                </ul>
+                <div class="actions">
+                    <button type="button" class="invest-btn">Invest</button>
+                    <a href="box1.html" class="details-btn">Details</a>
+                </div>
+            </div>
+
+            <div class="box" data-sector="Consumer & Retail" data-symbols="AMZN,TSLA,WMT,COST,HD,MCD,KO,NKE">
+                <div class="box-header">
+                    <h4>Consumer &amp; Retail</h4>
+                </div>
+                <h5>Top Companies</h5>
+                <ul class="company-list">
+                    <li><img src="https://financialmodelingprep.com/image-stock/AMZN.png" alt="AMZN"><span>Amazon</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/TSLA.png" alt="TSLA"><span>Tesla</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/WMT.png" alt="WMT"><span>Walmart</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/COST.png" alt="COST"><span>Costco</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/HD.png" alt="HD"><span>Home Depot</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/MCD.png"
+                            alt="MCD"><span>McDonald's</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/KO.png" alt="KO"><span>Coca-Cola</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/NKE.png" alt="NKE"><span>Nike</span>
+                    </li>
+                </ul>
+                <div class="actions">
+                    <button type="button" class="invest-btn">Invest</button>
+                    <a href="box2.html" class="details-btn">Details</a>
+                </div>
+            </div>
+
+            <div class="box" data-sector="Finance & Payments" data-symbols="JPM,V,MA,BAC,GS,MS,AXP,PYPL">
+                <div class="box-header">
+                    <h4>Finance &amp; Payments</h4>
+                </div>
+                <h5>Top Companies</h5>
+                <ul class="company-list">
+                    <li><img src="https://financialmodelingprep.com/image-stock/JPM.png" alt="JPM"><span>JPMorgan</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/V.png" alt="V"><span>Visa</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/MA.png" alt="MA"><span>Mastercard</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/BAC.png" alt="BAC"><span>Bank of
+                            America</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/GS.png" alt="GS"><span>Goldman
+                            Sachs</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/MS.png" alt="MS"><span>Morgan
+                            Stanley</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/AXP.png" alt="AXP"><span>Amex</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/PYPL.png" alt="PYPL"><span>PayPal</span>
+                    </li>
+                </ul>
+                <div class="actions">
+                    <button type="button" class="invest-btn">Invest</button>
+                    <a href="box3.html" class="details-btn">Details</a>
+                </div>
+            </div>
+
+            <div class="box" data-sector="Healthcare & Energy" data-symbols="LLY,UNH,JNJ,ABBV,PFE,XOM,CVX,NEE">
+                <div class="box-header">
+                    <h4>Healthcare &amp; Energy</h4>
+                </div>
+                <h5>Top Companies</h5>
+                <ul class="company-list">
+                    <li><img src="https://financialmodelingprep.com/image-stock/LLY.png" alt="LLY"><span>Eli
+                            Lilly</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/UNH.png"
+                            alt="UNH"><span>UnitedHealth</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/JNJ.png" alt="JNJ"><span>J&amp;J</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/ABBV.png" alt="ABBV"><span>AbbVie</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/PFE.png" alt="PFE"><span>Pfizer</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/XOM.png"
+                            alt="XOM"><span>ExxonMobil</span></li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/CVX.png" alt="CVX"><span>Chevron</span>
+                    </li>
+                    <li><img src="https://financialmodelingprep.com/image-stock/NEE.png" alt="NEE"><span>NextEra</span>
+                    </li>
+                </ul>
+                <div class="actions">
+                    <button type="button" class="invest-btn">Invest</button>
+                    <a href="box4.html" class="details-btn">Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="forecast" id="forecast">
+        <div class="container">
+            <ul>
+                
+            </ul>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
+    <script src="./main.js" defer></script>
+</body>
+
+</html>
