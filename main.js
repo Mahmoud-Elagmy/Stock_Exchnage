@@ -40,6 +40,56 @@ const SECTORS = [
         { symbol: "ABT", name: "Abbott Laboratories" }
     ]
 ];
+
+const FALLBACK_CHANGES = {
+    AAPL: 1.42, MSFT: 0.85, NVDA: 3.18, GOOGL: -0.64, META: 1.95, AVGO: 2.10, ORCL: -0.45, AMD: -1.32,
+    AMZN: 1.12, TSLA: -2.40, WMT: 0.54, COST: 0.91, NKE: -1.15, MCD: 0.38, SBUX: -0.72, HD: 0.67,
+    JPM: 1.05, V: 0.78, MA: 0.92, BAC: -0.51, GS: 1.64, MS: 0.88, BLK: 1.21, PYPL: -1.85,
+    LLY: 2.34, UNH: -0.93, JNJ: 0.29, ABBV: 0.74, MRK: -0.41, PFE: -1.08, TMO: 1.16, ABT: 0.49
+};
+
+const FALLBACK_PRICES = {
+    AAPL: 225, MSFT: 420, NVDA: 135, GOOGL: 175, META: 580, AVGO: 170, ORCL: 165, AMD: 145,
+    AMZN: 205, TSLA: 250, WMT: 85, COST: 910, NKE: 78, MCD: 295, SBUX: 98, HD: 400,
+    JPM: 225, V: 290, MA: 510, BAC: 42, GS: 520, MS: 115, BLK: 980, PYPL: 80,
+    LLY: 890, UNH: 580, JNJ: 155, ABBV: 195, MRK: 105, PFE: 28, TMO: 560, ABT: 115
+};
+
+const API_key = "ESZ0eWODUe9RCcEpjjEfNDb0MwhDXJZo";
+const Twelve_key = "bcf86a3529c34a00acb2201114b2c6e8";
+const PRICE_CACHE_KEY = "priceCache";
+const CACHE_TTL = 15 * 60 * 1000; // 15 minutes cache
+
+// Reusable price cache helper for both Invest and Sell
+async function getCachedPrices(symbols) {
+    const cache = JSON.parse(localStorage.getItem(PRICE_CACHE_KEY) || "{}");
+    const now = Date.now();
+    const missing = symbols.filter((sym) => !cache[sym] || now - cache[sym].time > CACHE_TTL);
+
+    if (missing.length > 0) {
+        try {
+            // Uncomment the 4 lines below once to fetch & save live prices into priceCache:
+            // const res = await fetch(`https://api.twelvedata.com/price?symbol=${missing.join(",")}&apikey=${Twelve_key}`);
+            // if (res.ok) {
+            //     const data = await res.json();
+            //     missing.forEach((sym) => {
+            //         const p = parseFloat(missing.length === 1 ? data.price : data[sym]?.price);
+            //         if (p) cache[sym] = { price: p, time: now };
+            //     });
+            //     localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(cache));
+            // }
+        } catch (err) {
+            console.warn("Using cached/fallback prices");
+        }
+    }
+
+    const result = {};
+    symbols.forEach((sym) => {
+        result[sym] = cache[sym]?.price || FALLBACK_PRICES[sym] || 0;
+    });
+    return result;
+}
+
 const navList = document.querySelectorAll("nav ul li:has(a)");
 gsap.from(navList, {
     y: 20,
@@ -86,7 +136,6 @@ function syncNavState(instant = false) {
 }
 syncNavState(true);
 
-
 navList.forEach((li) => {
     li.addEventListener("click", () => {
         if (li === BalanceSpan) return;
@@ -114,7 +163,6 @@ navList.forEach((li) => {
 });
 
 window.addEventListener("load", () => {
-    // Read the tab from the URL hash (e.g., #sec), or fall back to "dash"
     const currentTab = window.location.hash.replace("#", "") || "dash";
     const activeBtn = [...navList].find((li) => li.className.includes(currentTab));
 
@@ -129,6 +177,7 @@ if (localStorage.getItem("balance") === null) {
 
 let balance = Number(localStorage.getItem("balance"));
 
+const idx = (new Date().getDay() + 6) % 7;
 
 let history;
 try {
@@ -137,24 +186,37 @@ try {
     history = null;
 }
 
-if (!Array.isArray(history)) {
-    history = [balance];
-    localStorage.setItem("balanceHistory", JSON.stringify(history));
+let savedHistory = history && idx >= history.lastDay ? history.values : [];
+
+
+for (let i = 0; i <= idx; i++) {
+    if (savedHistory[i] == null) {
+        savedHistory[i] = i > 0 ? savedHistory[i - 1] : balance;
+    }
 }
+
+
+
+savedHistory[idx] = balance;
+localStorage.setItem("balanceHistory", JSON.stringify({ lastDay: idx, values: savedHistory }));
+
+let portfolioChart;
 
 function updateBalance(b) {
     BalanceSpan.children[0].textContent = `Balance: $${b.toLocaleString()}`;
     localStorage.setItem("balance", b);
-    if (history[history.length - 1] !== b) {
-        history.push(b);
-        if (history.length > 7) history.shift();
-        localStorage.setItem("balanceHistory", JSON.stringify(history));
+
+    savedHistory[idx] = b;
+    localStorage.setItem("balanceHistory", JSON.stringify({ lastDay: idx, values: savedHistory }));
+
+
+    if (portfolioChart) {
+        portfolioChart.data.datasets[0].data = Array.from({ length: 7 }, (_, i) => savedHistory[i] ?? null);
+        portfolioChart.update();
     }
-    localStorage.setItem("balanceHistory", JSON.stringify(history));
 }
 
 updateBalance(balance);
-
 
 const boxP = document.querySelector(".box p");
 
@@ -164,55 +226,35 @@ function updateBalanceDisplay() {
 
 updateBalanceDisplay();
 
-
 const ctx = document.getElementById("portfolioChart");
-const currDate = new Date();
-const week = [];
-const weekData = Array(7).fill(null);
+const week = ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"];
+const weekData = Array.from({ length: 7 }, (_, i) => savedHistory[i] ?? null);
 
-
-
-for (let i = 0; i < 7; ++i) {
-    week.push(i + currDate.getDate());
-    if (i < history.length) {
-        weekData[i] = history[i];
-    }
-}
-
-const portfolioChart = new Chart(ctx, { // 3. Save in a variable so you can update it
-    // 1. Chart type
+portfolioChart = new Chart(ctx, {
     type: "line",
-
-    // 2. X-axis labels & Y-axis numbers
     data: {
-        labels: [...week],
+        labels: week,
         datasets: [{
             label: "Balance ($)",
             data: weekData,
             borderColor: "#FFFFFF",
             backgroundColor: "#eee",
-            tension: 0.3, // slight curve on the line 
+            tension: 0.3,
             pointRadius: 3,
             pointHoverRadius: 5
         }]
     },
-
-    // 3. Sizing & dark-theme text color
     options: {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
             x: {
-                grid: {
-                    color: "#333"
-                },
+                grid: { color: "#333" },
                 offset: true,
                 ticks: { color: "#f4e8e8" }
             },
             y: {
-                grid: {
-                    color: "#333"
-                },
+                grid: { color: "#333" },
                 offset: true,
                 min: 0,
                 max: 200000,
@@ -224,7 +266,6 @@ const portfolioChart = new Chart(ctx, { // 3. Save in a variable so you can upda
         }
     }
 });
-
 
 if (localStorage.getItem("shares") === null) {
     localStorage.setItem("shares", JSON.stringify([]));
@@ -241,19 +282,20 @@ function renderShares() {
     } else {
         ulShares.innerHTML = `
         <li>
-        <span>${shares.length}</span>
-        <span>Company</span>
-        <span>Share</span>
-        <span>Price</span>
+            <span>${shares.length}</span>
+            <span>Company</span>
+            <span>Share</span>
+            <span>Price</span>
         </li>
         `;
         for (let i = 0; i < shares.length; ++i) {
             if (!shares[i].name || shares[i].share === undefined) continue;
+            const displayName = typeof shares[i].name === "object" ? shares[i].name.name : shares[i].name;
             let li = document.createElement("li");
             li.innerHTML = `
             <span>${i + 1}</span>
-            <span>${shares[i].name.name}</span>
-            <span>$${shares[i].share.toLocaleString()}</span>
+            <span>${displayName}</span>
+            <span>${shares[i].share.toLocaleString()}</span>
             <span>$${Number(shares[i].price || 0).toFixed(2)}</span>
             <button type="button" class="sell">Sell</button>
             `;
@@ -266,14 +308,13 @@ function renderShares() {
 }
 renderShares();
 
-async function sellShare(stockName, amount = 1) {
-    const exist = shares.find((i) => i.name === stockName);
+async function sellShare(stock, amount = 1) {
+    const symbol = typeof stock === "object" ? stock.symbol : stock;
+    const exist = shares.find((i) => (typeof i.name === "object" ? i.name.symbol : i.name) === symbol);
     if (!exist) return;
 
-    const res = await fetch(`https://api.twelvedata.com/price?symbol=${stockName}&apikey=${Twelve_key}`);
-    const data = await res.json();
-    const currentPrice = parseFloat(data.price) || exist.price || 0;
-
+    const prices = await getCachedPrices([symbol]);
+    const currentPrice = prices[symbol] || exist.price || 0;
 
     const quantity = Math.min(amount, exist.share);
     exist.share -= quantity;
@@ -282,22 +323,22 @@ async function sellShare(stockName, amount = 1) {
     updateBalanceDisplay();
 
     if (exist.share <= 0) {
-        shares = shares.filter((i) => i.name !== stockName);
+        shares = shares.filter((i) => (typeof i.name === "object" ? i.name.symbol : i.name) !== symbol);
     }
 
     localStorage.setItem("shares", JSON.stringify(shares));
     renderShares();
 }
 
-
-function addShare(stockName, amount, price) {
-    const exist = shares.find((i) => i.name === stockName);
+function addShare(stock, amount, price) {
+    const symbol = typeof stock === "object" ? stock.symbol : stock;
+    const exist = shares.find((i) => (typeof i.name === "object" ? i.name.symbol : i.name) === symbol);
     if (exist) {
         exist.share += amount;
         if (price) exist.price = price;
     } else {
         shares.push({
-            name: stockName,
+            name: stock,
             share: amount,
             price: price || 0
         });
@@ -307,13 +348,6 @@ function addShare(stockName, amount, price) {
     renderShares();
 }
 
-
-const API_key = "PCqNl2Atwi8DCH5eFXePhqpicjlfliSZ";
-const GAINERS_CACHE_KEY = "fmpTopGainers";
-const Twelve_key = "4e464cd9a4ef46338b7801bd6d66d881";
-const CACHE_TTL = 15 * 60 * 1000; // 15 minutes cache
-
-const topPerformersChart = document.querySelector(".dashboard .box.top .chart-wrapper");
 const topPerformersCtx = document.getElementById("topPerformersChart");
 const topOneLogo = document.querySelector(".dashboard .box.top .topone .logo");
 const topOneName = document.querySelector(".dashboard .box.top .topone .name");
@@ -324,21 +358,32 @@ const icons = document.querySelectorAll(".sectors ul");
 
 async function getTopPerformers() {
     if (!topPerformersCtx) return;
-    const res = await fetch(`https://financialmodelingprep.com/stable/biggest-gainers?apikey=${API_key}`);
-    const data = await res.json();
+    const cache = JSON.parse(localStorage.getItem("cache") || "null");
+    let data;
+    if (cache) {
+        data = cache;
+    } else {
+        // const res = await fetch(`https://financialmodelingprep.com/stable/biggest-gainers?apikey=${API_key}`);
+        // if (!res.ok) return;
+        // data = await res.json();
+        // localStorage.setItem("cache", JSON.stringify(data));
+    }
     if (!Array.isArray(data) || data.length === 0) {
         return;
     }
     const top5 = data.slice(0, 5);
 
-    const logoUrl = `https://financialmodelingprep.com/image-stock/${top5[0].symbol}.png`;
-    topOneLogo.src = logoUrl;
-    topOneName.textContent = top5[0].name.slice(0, top5[0].name.indexOf(","));
+    if (topOneLogo) {
+        // topOneLogo.src = `https://financialmodelingprep.com/image-stock/${top5[0].symbol}.png`;
+        topOneLogo.onerror = () => { topOneLogo.style.visibility = "hidden"; };
+    }
+
+    topOneName.textContent = top5[0].name.includes(",")
+        ? top5[0].name.slice(0, top5[0].name.indexOf(","))
+        : top5[0].name;
     const status = top5[0].change > 0 ? "up" : "down";
-    topOneChange.textContent = status === "up" ? "+" : "-";
-    topOneChange.textContent += top5[0].change.toFixed(2);
-    topOneChange.textContent += "%";
-    topOneChange.classList.add(status === "up" ? "up" : "down");
+    topOneChange.textContent = `${status === "up" ? "+" : ""}${top5[0].change.toFixed(2)}%`;
+    topOneChange.classList.add(status);
     topOnePrice.textContent = `$${top5[0].price}`;
 
     const ulForecast = forecast.querySelector("ul");
@@ -353,16 +398,19 @@ async function getTopPerformers() {
         `;
 
         for (let i = 0; i < data.length; ++i) {
-            const img = `https://financialmodelingprep.com/image-stock/${data[i].symbol}.png`;
+            // const img = `https://financialmodelingprep.com/image-stock/${data[i].symbol}.png`;
             const liF = document.createElement("li");
             const cleanName = data[i].name.includes(",")
                 ? data[i].name.slice(0, data[i].name.indexOf(","))
                 : data[i].name;
             const sign = data[i].change >= 0 ? "+" : "";
 
+            // <span>
+            //     <img src="${img}" alt="${data[i].symbol}" class="logo" onerror="this.style.display='none'">
+            //     ${cleanName}
+            // </span>
             liF.innerHTML = `
                 <span>${i + 1}</span>
-                <img src="${img}" alt="Logo" class="logo"> 
                 <span>${cleanName}</span>
                 <span>$${Number(data[i].price).toFixed(2)}</span>
                 <span class="${data[i].change >= 0 ? "up" : "down"}">${sign}${Number(data[i].change).toFixed(2)}%</span>
@@ -374,7 +422,7 @@ async function getTopPerformers() {
     new Chart(topPerformersCtx, {
         type: "line",
         data: {
-            labels: top5.map((i) => i.name.slice(0, i.name.indexOf(","))),
+            labels: top5.map((i) => (i.name.includes(",") ? i.name.slice(0, i.name.indexOf(",")) : i.symbol)),
             datasets: [{
                 label: "Change",
                 data: top5.map((i) => i.change),
@@ -390,16 +438,12 @@ async function getTopPerformers() {
             maintainAspectRatio: false,
             scales: {
                 x: {
-                    grid: {
-                        color: "#333"
-                    },
+                    grid: { color: "#333" },
                     offset: true,
                     ticks: { color: "#f4e8e8" }
                 },
                 y: {
-                    grid: {
-                        color: "#333"
-                    },
+                    grid: { color: "#333" },
                     offset: true,
                     ticks: { color: "#f4e8e8" }
                 }
@@ -407,62 +451,152 @@ async function getTopPerformers() {
         }
     });
 }
-
 getTopPerformers();
 
+function showPopup(message, isError = false) {
+    let popUp = document.getElementById("investPopup");
+    if (!popUp) {
+        popUp = document.createElement("div");
+        popUp.id = "investPopup";
+        Object.assign(popUp.style, {
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            zIndex: "9999",
+            padding: "22px 32px",
+            minWidth: "280px",
+            maxWidth: "90vw",
+            textAlign: "center",
+            borderRadius: "var(--border-radius)",
+            background: "rgba(18, 18, 22, 0.92)",
+            backdropFilter: "blur(12px)",
+            color: "#ffffff",
+            fontSize: "1rem",
+            fontWeight: "500",
+            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.6)",
+            cursor: "pointer"
+        });
+        popUp.addEventListener("click", () => {
+            popUp.style.display = "none";
+        });
+        document.body.appendChild(popUp);
+    }
+
+    popUp.style.border = isError
+        ? "1px solid rgba(255, 80, 80, 0.6)"
+        : "1px solid rgba(255, 255, 255, 0.25)";
+    popUp.textContent = message;
+    popUp.style.display = "block";
+    clearTimeout(popUp.timer);
+    popUp.timer = setTimeout(() => {
+        popUp.style.display = "none";
+    }, 2500);
+}
 
 
-document.querySelectorAll(".sectors .box").forEach((box, i) => {
-    const btn = box.querySelector(".actions button");
+const sectorsContainer = document.querySelector(".sectors .container");
+const sectorsHTML = sectorsContainer.innerHTML;
+
+async function showSectorDetails(i) {
     const list = SECTORS[i];
-    if (!btn || !list) return;
+    const prices = await getCachedPrices(list.map((c) => c.symbol));
+    const cache = JSON.parse(localStorage.getItem("cache"));
 
-    btn.addEventListener("click", async () => {
-        const symbols = list.map((c) => c.symbol).join(",");
-        const res = await fetch(`https://api.twelvedata.com/price?symbol=${symbols}&apikey=${Twelve_key}`);
-        const prices = await res.json();
+    sectorsContainer.innerHTML = `
+        <div class="box details">
+            <button type="button" class="back">Back</button>
+                <ul>
+                ${list.map((c) => {
+        const change = cache[c.symbol]?.change ?? FALLBACK_CHANGES[c.symbol] ?? 0;
+        const sign = change >= 0 ? "+" : "";
+        return `
+                        <li>
+                            <span>
+                                <img src="https://financialmodelingprep.com/image-stock/${c.symbol}.png" alt="${c.symbol}" class="logo" onerror="this.style.display='none'">
+                                ${c.name} (${c.symbol})
+                            </span>
+                            <span>$${(prices[c.symbol] || 0).toFixed(2)}</span>
+                            <span class="${change >= 0 ? "up" : "down"}">${sign}${Number(change).toFixed(2)}%</span>
+                            <button type="button" data-sym="${c.symbol}">Buy 1</button>
+                        </li>
+                    `;
+    }).join("")}
+                </ul>
+        </div>
+    `;
 
-        const total = list.reduce((sum, c) => sum + parseFloat(prices[c.symbol]?.price || 0) * 5, 0);
-        if (!total || total > balance) return alert("Insufficient balance or API error");
-
-        balance -= total;
-        updateBalance(balance);
-        updateBalanceDisplay();
-        list.forEach((c) => addShare(c, 5, parseFloat(prices[c.symbol].price)));
+    sectorsContainer.querySelector(".back").addEventListener("click", () => {
+        sectorsContainer.innerHTML = sectorsHTML;
+        initSectors();
     });
-});
 
-gsap.registerPlugin(ScrollTrigger);
-icons.forEach((icon) => {
-    icon.innerHTML += icon.innerHTML;
-    const tween = gsap.to(icon, {
-        scrollLeft: () => icon.scrollWidth / 2,
-        duration: 30,
-        repeat: -1,
-        ease: "none",
-    });
-    icon.addEventListener("mouseenter", () => tween.pause());
-    icon.addEventListener("mouseleave", () => tween.play());
-});
+    sectorsContainer.querySelectorAll("button[data-sym]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const stock = list.find((c) => c.symbol === btn.dataset.sym);
+            const price = prices[stock.symbol] || 0;
+            if (!price || price > balance) return showPopup("Insufficient balance!", true);
 
-gsap.registerPlugin(SplitText);
-const investBtn = document.querySelectorAll(".actions button");
-investBtn.forEach((btn) => {
-    const split = SplitText.create(btn, {
-        type: "words, chars"
+            balance -= price;
+            updateBalance(balance);
+            updateBalanceDisplay();
+            addShare(stock, 1, price);
+            showPopup(`Bought 1 ${stock.symbol} ($${price.toFixed(2)})`);
+        });
     });
-    btn.addEventListener("mouseenter", () =>
-        gsap.fromTo(
-            split.chars,
-            { x: 25, autoAlpha: 0 },
-            {
-                x: 0,
-                autoAlpha: 1,
-                stagger: 0.04,     // Delay between each character
-                duration: 0.6,
-                ease: "power3.out",
-                overwrite: "auto"
+}
+
+function initSectors() {
+    document.querySelectorAll(".sectors .box").forEach((box, i) => {
+        const btn = box.querySelector(".actions button:first-of-type");
+        const detailsLink = box.querySelector(".actions .details-btn");
+        const list = SECTORS[i];
+        if (!btn || !list) return;
+
+        btn.addEventListener("click", async () => {
+            const prices = await getCachedPrices(list.map((c) => c.symbol));
+            const total = list.reduce((sum, c) => sum + (prices[c.symbol] || 0) * 5, 0);
+            if (!total || total > balance) {
+                showPopup("Insufficient balance or API error", true);
+                return;
             }
-        )
-    );
-});
+
+            showPopup(`Invested $${total.toLocaleString()} successfully!`);
+            balance -= total;
+            updateBalance(balance);
+            updateBalanceDisplay();
+            list.forEach((c) => addShare(c, 5, prices[c.symbol]));
+        });
+
+        if (detailsLink) {
+            detailsLink.addEventListener("click", (e) => {
+                e.preventDefault();
+                showSectorDetails(i);
+            });
+        }
+    });
+
+    document.querySelectorAll(".sectors .company-list").forEach((icon) => {
+        icon.innerHTML += icon.innerHTML;
+        const tween = gsap.to(icon, {
+            scrollLeft: () => icon.scrollWidth / 2,
+            duration: 30,
+            repeat: -1,
+            ease: "none",
+        });
+        icon.addEventListener("mouseenter", () => tween.pause());
+        icon.addEventListener("mouseleave", () => tween.play());
+    });
+    document.querySelectorAll(".actions button").forEach((btn) => {
+        const split = SplitText.create(btn, { type: "words, chars" });
+        btn.addEventListener("mouseenter", () =>
+            gsap.fromTo(
+                split.chars,
+                { x: 25, autoAlpha: 0 },
+                { x: 0, autoAlpha: 1, stagger: 0.04, duration: 0.6, ease: "power3.out", overwrite: "auto" }
+            )
+        );
+    });
+}
+
+initSectors();
