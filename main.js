@@ -150,6 +150,7 @@ navList.forEach((li) => {
         if (li.className.includes("dash")) {
             dashboard.style.display = "block";
             window.location.hash = "dash";
+            ScrollTrigger.refresh();
         } else if (li.className.includes("sec")) {
             sectors.style.display = "block";
             window.location.hash = "sec";
@@ -170,6 +171,38 @@ window.addEventListener("load", () => {
         activeBtn.click();
     }
 });
+
+let shares = JSON.parse(localStorage.getItem("shares")) || [];
+let ulShares = document.querySelector(".dashboard .box.shares ul");
+
+function animateScroll() {
+    const scroller = document.querySelector(".shares ul");
+    const items = document.querySelectorAll(".shares ul li:not(:first-child):not(.empty)");
+    if (!scroller || !items.length) return;
+    if (items) {
+        items.forEach((i) => {
+            gsap.fromTo(i,
+                {
+                    x: 10,
+                    opacity: 0.5
+                },
+                {
+                    x: 0,
+                    opacity: 1,
+                    duration: 0.3,
+                    immediateRender: false,
+                    scrollTrigger: {
+                        trigger: i,
+                        scroller: scroller,
+                        start: "top 95%",
+                    }
+                }
+            )
+        })
+    }
+}
+
+animateScroll();
 
 if (localStorage.getItem("balance") === null) {
     localStorage.setItem("balance", 100000);
@@ -271,8 +304,6 @@ if (localStorage.getItem("shares") === null) {
     localStorage.setItem("shares", JSON.stringify([]));
 }
 
-let shares = JSON.parse(localStorage.getItem("shares")) || [];
-let ulShares = document.querySelector(".dashboard .box.shares ul");
 
 function renderShares() {
     if (!ulShares) return;
@@ -297,14 +328,16 @@ function renderShares() {
             <span>${displayName}</span>
             <span>${shares[i].share.toLocaleString()}</span>
             <span>$${Number(shares[i].price || 0).toFixed(2)}</span>
+            <input class="qinput" type="number" value=0 min=1 max=${Number(shares[i].share.toLocaleString())}>
             <button type="button" class="sell">Sell</button>
             `;
             li.querySelector("button").addEventListener("click", () => {
-                sellShare(shares[i].name, 1);
+                sellShare(shares[i].name, Number(li.querySelector(".qinput").value) || 1);
             });
             ulShares.appendChild(li);
         }
     }
+    animateScroll();
 }
 renderShares();
 
@@ -363,10 +396,10 @@ async function getTopPerformers() {
     if (cache) {
         data = cache;
     } else {
-        // const res = await fetch(`https://financialmodelingprep.com/stable/biggest-gainers?apikey=${API_key}`);
-        // if (!res.ok) return;
-        // data = await res.json();
-        // localStorage.setItem("cache", JSON.stringify(data));
+        const res = await fetch(`https://financialmodelingprep.com/stable/biggest-gainers?apikey=${API_key}`);
+        if (!res.ok) return;
+        data = await res.json();
+        localStorage.setItem("cache", JSON.stringify(data));
     }
     if (!Array.isArray(data) || data.length === 0) {
         return;
@@ -374,7 +407,7 @@ async function getTopPerformers() {
     const top5 = data.slice(0, 5);
 
     if (topOneLogo) {
-        // topOneLogo.src = `https://financialmodelingprep.com/image-stock/${top5[0].symbol}.png`;
+        topOneLogo.src = `https://financialmodelingprep.com/image-stock/${top5[0].symbol}.png`;
         topOneLogo.onerror = () => { topOneLogo.style.visibility = "hidden"; };
     }
 
@@ -398,20 +431,19 @@ async function getTopPerformers() {
         `;
 
         for (let i = 0; i < data.length; ++i) {
-            // const img = `https://financialmodelingprep.com/image-stock/${data[i].symbol}.png`;
+            const img = `https://financialmodelingprep.com/image-stock/${data[i].symbol}.png`;
             const liF = document.createElement("li");
             const cleanName = data[i].name.includes(",")
                 ? data[i].name.slice(0, data[i].name.indexOf(","))
                 : data[i].name;
             const sign = data[i].change >= 0 ? "+" : "";
 
-            // <span>
-            //     <img src="${img}" alt="${data[i].symbol}" class="logo" onerror="this.style.display='none'">
-            //     ${cleanName}
-            // </span>
             liF.innerHTML = `
                 <span>${i + 1}</span>
-                <span>${cleanName}</span>
+                <span>
+                    <img src="${img}" alt="${data[i].symbol}" class="logo" onerror="this.style.display='none'">
+                    ${cleanName}
+                </span>
                 <span>$${Number(data[i].price).toFixed(2)}</span>
                 <span class="${data[i].change >= 0 ? "up" : "down"}">${sign}${Number(data[i].change).toFixed(2)}%</span>
             `;
@@ -518,7 +550,8 @@ async function showSectorDetails(i) {
                             </span>
                             <span>$${(prices[c.symbol] || 0).toFixed(2)}</span>
                             <span class="${change >= 0 ? "up" : "down"}">${sign}${Number(change).toFixed(2)}%</span>
-                            <button type="button" data-sym="${c.symbol}">Buy 1</button>
+                            <input class="qinput" type="number" value="1" min="1">
+                            <button type="button" data-sym="${c.symbol}">Buy</button>
                         </li>
                     `;
     }).join("")}
@@ -534,14 +567,16 @@ async function showSectorDetails(i) {
     sectorsContainer.querySelectorAll("button[data-sym]").forEach((btn) => {
         btn.addEventListener("click", () => {
             const stock = list.find((c) => c.symbol === btn.dataset.sym);
+            const qty = Math.floor(Number(btn.parentElement.querySelector(".qinput").value));
             const price = prices[stock.symbol] || 0;
-            if (!price || price > balance) return showPopup("Insufficient balance!", true);
+            if (!qty || qty < 0) return showPopup("Enter a valid quantity!", true);
+            if (!price || price * qty > balance) return showPopup("Insufficient balance!", true);
 
             balance -= price;
             updateBalance(balance);
             updateBalanceDisplay();
-            addShare(stock, 1, price);
-            showPopup(`Bought 1 ${stock.symbol} ($${price.toFixed(2)})`);
+            addShare(stock, qty, price);
+            showPopup(`Bought ${qty} ${stock.symbol} ($${price.toFixed(2)})`);
         });
     });
 }

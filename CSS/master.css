@@ -333,8 +333,11 @@ header nav ul li:has(a).active {
 .dashboard .container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* grid-template-rows: auto 1fr; */
+    align-items: stretch;
     gap: 20px;
 }
+
 
 .dashboard .box p:first-of-type {
     font-size: 2.25rem;
@@ -349,6 +352,7 @@ header nav ul li:has(a).active {
     margin-top: -6px;
 }
 
+
 .dashboard .chart-box {
     grid-column: 1 / -1;
 }
@@ -356,7 +360,6 @@ header nav ul li:has(a).active {
 .chart-wrapper {
     position: relative;
     width: 100%;
-    height: 60%;
     font-size: 1.2rem;
     margin-top: 16px;
 }
@@ -365,22 +368,36 @@ header nav ul li:has(a).active {
     width: 100%;
 }
 
-.shares ul {
-    width: 100%;
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.dashboard .box.shares ul {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: none;
 }
 
 .shares ul li {
     display: grid;
-    grid-template-columns: 40px minmax(70px, 1.2fr) minmax(100px, 1fr) minmax(70px, 1fr) 65px;
+    grid-template-columns: 40px minmax(70px, 1.2fr) minmax(80px, 1fr) minmax(70px, 1fr) 60px 65px;
     align-items: center;
     justify-items: center;
     text-align: center;
-    gap: 20px;
+    gap: 14px;
     padding: 10px;
+}
+
+ul li input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px;
+    text-align: center;
+    background: var(--bg);
+    color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+}
+
+.shares ul li.empty {
+    grid-template-columns: 1fr;
 }
 
 .shares ul li.empty {
@@ -637,7 +654,7 @@ ul li img {
 
 .sectors .box.details ul li {
     display: grid;
-    grid-template-columns: 1fr auto auto auto;
+    grid-template-columns: 1fr auto auto 60px auto;
     flex-direction: row;
     align-items: center;
     gap: 20px;
@@ -752,48 +769,54 @@ ul li img {
 .forecast ul {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    align-items: stretch;
     width: 100%;
     gap: 14px;
 }
 
 .forecast ul li {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 30px 2fr 1fr 100px;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
     width: 100%;
+    padding: 12px 16px;
     background-color: var(--surface);
-    border: 1px solid var(--border);
-    padding: 16px 18px;
+    border: 2px solid var(--border);
     border-radius: var(--border-radius);
+    transition: all 0.3s ease;
 }
 
-.forecast ul li span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.forecast ul li:hover {
+    border: 2px solid var(--border-strong);
+    background-color: var(--surface-2);
 }
 
-.forecast li:not(:first-of-type) span:first-child {
-    flex: 0 0 25px;
-    height: 25px;
+.forecast ul li span:first-child {
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
+    justify-self: center;
     border: 2px solid var(--surface-solid);
     background-color: var(--bg);
     border-radius: var(--border-radius);
 }
 
 .forecast ul li span:nth-child(2) {
-    flex: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-align: left;
 }
 
-.forecast ul li span:last-child {
+.forecast ul li span:nth-child(3) {
+    text-align: left;
+}
+
+.forecast ul li span:nth-child(4) {
     text-align: right;
 }
 
