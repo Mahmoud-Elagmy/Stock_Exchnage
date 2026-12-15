@@ -1,26 +1,11 @@
 <mxfile host="app.diagrams.net" pages="2">
   <diagram name="Page-1" id="QfMQDugYnum0tXsPwAKk">
-    <mxGraphModel grid="1" page="0" gridSize="7" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2791" dy="1572" grid="1" gridSize="7" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="AAKDV2uyS5XUUqfoAj9X-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=20;fontColor=#1B1F24;" value="Buy company stock&amp;nbsp;" vertex="1">
           <mxGeometry height="70" width="200" x="308" y="-28" as="geometry" />
-        </mxCell>
-        <mxCell id="AAKDV2uyS5XUUqfoAj9X-16" edge="1" parent="1" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=2.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;" value="">
-          <mxGeometry height="50" relative="1" width="50" x="-0.8462" as="geometry">
-            <Array as="points">
-              <mxPoint x="80" y="160" />
-            </Array>
-            <mxPoint x="20" y="160" as="sourcePoint" />
-            <mxPoint x="800" y="160" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="AAKDV2uyS5XUUqfoAj9X-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&quot;add money &quot;" vertex="1">
-          <mxGeometry height="30" width="100" x="600" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="AAKDV2uyS5XUUqfoAj9X-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="balance updated" vertex="1">
-          <mxGeometry height="30" width="130" x="50" y="170" as="geometry" />
         </mxCell>
         <mxCell id="AAKDV2uyS5XUUqfoAj9X-21" edge="1" parent="1" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=2.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
@@ -87,16 +72,6 @@
         </mxCell>
         <mxCell id="AAKDV2uyS5XUUqfoAj9X-50" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};strokeColor=#D5DAE1;strokeWidth=4;fontSize=13;fontColor=#1B1F24;fillColor=#F7F8FA;" value="Update Balance&amp;nbsp;" vertex="1">
           <mxGeometry height="1020" width="100" x="750" y="70" as="geometry" />
-        </mxCell>
-        <mxCell id="AAKDV2uyS5XUUqfoAj9X-51" edge="1" parent="1" source="AAKDV2uyS5XUUqfoAj9X-50" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;strokeColor=#8A94A6;strokeWidth=2.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="AAKDV2uyS5XUUqfoAj9X-47" value="">
-          <mxGeometry relative="1" x="-0.0784" y="-22" as="geometry">
-            <mxPoint x="10" y="2" as="offset" />
-            <Array as="points">
-              <mxPoint x="409" y="190" />
-            </Array>
-            <mxPoint x="439.5" y="190" as="sourcePoint" />
-            <mxPoint x="359.5" y="190" as="targetPoint" />
-          </mxGeometry>
         </mxCell>
         <mxCell id="AAKDV2uyS5XUUqfoAj9X-52" edge="1" parent="1" source="AAKDV2uyS5XUUqfoAj9X-49" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;strokeColor=#8A94A6;strokeWidth=2.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="AAKDV2uyS5XUUqfoAj9X-46" value="return">
           <mxGeometry relative="1" x="-0.1115" as="geometry">
