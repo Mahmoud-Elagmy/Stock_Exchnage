@@ -76,7 +76,7 @@ flowchart LR
         direction TB
         Top([View Top Performing Stocks])
         Balance([View / Update Balance])
-        Recs([View Balance-Based Recommendations])
+        Recs([View Stock Recommendations])
         Funds([Browse Sector Funds])
         Buy([Buy Company Stock])
         Invest([Invest in Sector Fund])
@@ -86,7 +86,7 @@ flowchart LR
 
     subgraph External["External Service"]
         direction TB
-        Prices([Fetch Current Prices])
+        Prices([Fetch Market Data])
         API([Stock API])
     end
 
@@ -126,13 +126,13 @@ classDiagram
         +buyStock(stock, quantity)
         +sellShares(stock, quantity)
         +investInFund(fund, amount)
-        +viewBalanceBasedRecommendations()
     }
 
     class Stock {
         +int stockId
         +string companyName
         +getTopPerformingStocks()
+        +getRecommendations()
     }
 
     class SectorFund {
@@ -176,6 +176,7 @@ classDiagram
 
     class StockAPI {
         +fetchCurrentPrice()
+        +fetchRecommendations()
     }
 
     User "1" --> "0..*" ShareHolding : owns
@@ -202,8 +203,11 @@ flowchart TD
     A([Start]) --> B[Select stock]
     B --> C{View forecast?}
     C -- Yes --> D[Display stock forecast]
-    C -- No --> E[Enter quantity]
-    D --> E
+    C -- No --> C2{View recommendations?}
+    D --> C2
+    C2 -- Yes --> D_rec[Display analyst recommendations]
+    C2 -- No --> E[Enter quantity]
+    D_rec --> E
     E --> F[Validate quantity]
     F --> G{Quantity valid?}
     G -- No --> H[Show input error]
@@ -304,7 +308,6 @@ sequenceDiagram
     participant System
     participant StockService
     participant StockAPI
-    participant Balance as Balance Service
 
     User->>System: request market information
     System->>StockService: request selected data
@@ -319,10 +322,8 @@ sequenceDiagram
         StockService->>StockAPI: get sector fund data
         StockAPI-->>StockService: companies and prices
     else Recommendations
-        StockService->>Balance: get available balance
-        Balance-->>StockService: current balance
-        StockService->>StockAPI: get market data
-        StockAPI-->>StockService: company market data
+        StockService->>StockAPI: get analyst recommendations
+        StockAPI-->>StockService: recommendation ratings
     end
 
     StockService-->>System: requested information
@@ -347,7 +348,7 @@ flowchart LR
         P3([3.0<br/>Browse Sector Funds])
         P4([4.0<br/>View Forecast])
         P5([5.0<br/>View Top Performing Stocks])
-        P6([6.0<br/>View Balance-Based Recommendations])
+        P6([6.0<br/>View Stock Recommendations])
         P7([7.0<br/>Fetch Sector Prices])
     end
 
@@ -377,10 +378,8 @@ flowchart LR
     P6 -->|Return Recommendations| User
 
     %% Data store interactions
-    D1 -->|Current Portfolio & Balance| P6
-
     D2 -->|Historical Price Data| P4
-    D2 -->|Stock & Market Data| P6
+    D2 -->|Analyst Recommendations Cache| P6
     D2 -->|Daily Price Changes| P5
     D2 -->|Cached Stock Prices| P3
 
