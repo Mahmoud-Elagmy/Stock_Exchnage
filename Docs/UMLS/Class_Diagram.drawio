@@ -13,7 +13,7 @@
         <mxCell id="m6UpvydjzkalIRkzEhPl-3" parent="m6UpvydjzkalIRkzEhPl-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
           <mxGeometry height="8" width="340" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="m6UpvydjzkalIRkzEhPl-4" parent="m6UpvydjzkalIRkzEhPl-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;+ updateBalance(amount: double): void&lt;/div&gt;&lt;div&gt;+ buyStock(stock: Stock, quantity: int): void&lt;/div&gt;&lt;div&gt;+ sellShares(stock: Stock, quantity) : void&lt;/div&gt;&lt;div&gt;+ investInFund(fund: SectorFund, amount: double): void&lt;/div&gt;&lt;div&gt;+ viewBalance-BasedRecommendations(): List&amp;lt;Stock&amp;gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="m6UpvydjzkalIRkzEhPl-4" parent="m6UpvydjzkalIRkzEhPl-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;+ buyStock(stock: Stock, quantity: int): void&lt;/span&gt;&lt;/div&gt;&lt;div&gt;+ sellShares(stock: Stock, quantity) : void&lt;/div&gt;&lt;div&gt;+ investInFund(fund: SectorFund, amount: double): void&lt;/div&gt;&lt;div&gt;+ getRecommendations(): List&amp;lt;Stock&amp;gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="88" width="340" y="108" as="geometry" />
         </mxCell>
         <mxCell id="m6UpvydjzkalIRkzEhPl-5" parent="1" style="swimlane;swimlaneCorners=1;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Stock" vertex="1">
@@ -74,13 +74,13 @@
           <mxGeometry height="8" width="160" y="90" as="geometry" />
         </mxCell>
         <mxCell id="m6UpvydjzkalIRkzEhPl-36" parent="1" style="swimlane;swimlaneCorners=1;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="StockAPI" vertex="1">
-          <mxGeometry height="60" width="240" x="-280" y="70" as="geometry" />
+          <mxGeometry height="70" width="290" x="-305" y="60" as="geometry" />
         </mxCell>
         <mxCell id="m6UpvydjzkalIRkzEhPl-38" parent="m6UpvydjzkalIRkzEhPl-36" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
-          <mxGeometry height="8" width="240" y="26" as="geometry" />
+          <mxGeometry height="8" width="290" y="26" as="geometry" />
         </mxCell>
-        <mxCell id="m6UpvydjzkalIRkzEhPl-39" parent="m6UpvydjzkalIRkzEhPl-36" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ fetchCurrentPrice(): List&amp;lt;StockPrice&amp;gt;" vertex="1">
-          <mxGeometry height="26" width="240" y="34" as="geometry" />
+        <mxCell id="m6UpvydjzkalIRkzEhPl-39" parent="m6UpvydjzkalIRkzEhPl-36" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ fetchCurrentPrice(): List&amp;lt;StockPrice&amp;gt;&lt;div&gt;+fetchRecommendations():List&amp;lt;StockRecommends&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="36" width="290" y="34" as="geometry" />
         </mxCell>
         <mxCell id="m6UpvydjzkalIRkzEhPl-46" parent="1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;labelPerimeter=1;" value="" vertex="1">
           <mxGeometry height="8" width="320" x="-560" y="996" as="geometry" />

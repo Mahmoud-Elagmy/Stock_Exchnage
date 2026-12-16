@@ -60,7 +60,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="JN_fhFjzn3pxErDkiq6Z-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=14;fontColor=#1B1F24;" value="Top 50 Stocks" vertex="1">
-          <mxGeometry height="40" width="100" x="90" y="260" as="geometry" />
+          <mxGeometry height="40" width="100" x="50" y="270" as="geometry" />
         </mxCell>
         <mxCell id="JN_fhFjzn3pxErDkiq6Z-15" parent="1" style="swimlane;swimlaneCorners=1;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=20;fillColor=#ffffff;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;swimlaneFillColor=#ffffff;fontSize=14;" value="4.0" vertex="1">
           <mxGeometry height="80" width="130" x="380" y="120" as="geometry" />
@@ -152,7 +152,7 @@
         <mxCell id="JN_fhFjzn3pxErDkiq6Z-36" parent="1" style="swimlane;swimlaneCorners=1;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=20;fillColor=#ffffff;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;swimlaneFillColor=#ffffff;fontSize=14;" value="6.0" vertex="1">
           <mxGeometry height="60" width="150" x="300" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="JN_fhFjzn3pxErDkiq6Z-37" parent="JN_fhFjzn3pxErDkiq6Z-36" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="View Balance-Based Recommendations" vertex="1">
+        <mxCell id="JN_fhFjzn3pxErDkiq6Z-37" parent="JN_fhFjzn3pxErDkiq6Z-36" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="View Stock Recommendations" vertex="1">
           <mxGeometry height="40" width="150" y="20" as="geometry" />
         </mxCell>
         <mxCell id="JN_fhFjzn3pxErDkiq6Z-38" edge="1" parent="1" source="JN_fhFjzn3pxErDkiq6Z-1" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="JN_fhFjzn3pxErDkiq6Z-36" value="">
@@ -220,14 +220,6 @@
               <mxPoint x="-130" y="340" />
               <mxPoint x="-130" y="120" />
               <mxPoint x="-212" y="120" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ds-edge-4" edge="1" parent="1" source="JN_fhFjzn3pxErDkiq6Z-48" style="endArrow=classic;html=1;rounded=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="JN_fhFjzn3pxErDkiq6Z-36" value="Current Portfolio &amp; Balance">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-240" y="425" />
-              <mxPoint x="338" y="425" />
             </Array>
           </mxGeometry>
         </mxCell>
