@@ -2,7 +2,7 @@
 
 A virtual stock market platform for exploring market data and practicing investment decisions without using real money or executing real trades.
 
-> **Starting Virtual Balance:** `100,000$`
+> **Starting Virtual Balance:** `$100,000`
 > 
 > Users cannot deposit or add virtual money. The balance changes through simulated investment transactions.
 
@@ -348,7 +348,7 @@ flowchart LR
         P4([4.0<br/>View Forecast])
         P5([5.0<br/>View Top Performing Stocks])
         P6([6.0<br/>View Balance-Based Recommendations])
-        P7([7.0<br/>Fetch Sectors Prices])
+        P7([7.0<br/>Fetch Sector Prices])
     end
 
     D1[("D1 User Portfolio & Balance")]
@@ -358,7 +358,7 @@ flowchart LR
     User -->|Sell Share of a Sector| P1
     P1 -->|Return Invested Funds| User
 
-    User -->|Invest with Funds in Selected Sector| P2
+    User -->|Invest Funds in Selected Sector| P2
     P2 -->|Available Shares| User
 
     P2 -->|Updated Holdings & Balance| D1
@@ -385,8 +385,8 @@ flowchart LR
     D2 -->|Cached Stock Prices| P3
 
     %% External API interaction
-    P7 -->|Get Current Stocks Prices| SectorAPI
-    SectorAPI -->|Return Sectors Prices Updated| P7
+    P7 -->|Get Current Stock Prices| SectorAPI
+    SectorAPI -->|Return Updated Sector Prices| P7
     P7 -->|Updated Prices & Cache| D2
 ```
 
@@ -400,7 +400,7 @@ The system uses external providers to retrieve stock market information:
 - **Twelve Data API**
 - **Finnhub**
 
-The APIs provide current stock prices, recommendations analytics and other market data used to display stock information and process simulated investment operations.
+The APIs provide current stock prices, recommendation analytics, and other market data used to display stock information and process simulated investment operations.
 
 <a id="business-logic"></a>
 
@@ -418,7 +418,7 @@ The APIs provide current stock prices, recommendations analytics and other marke
 
 - **Stock Forecast:** The API provides up to 50 companies with the highest change relative to their stock prices.
 
-- **Recommendations:** Analysis on the companies sector prices for the last 3 months to provide numbers help to Hold, Buy or Sell.
+- **Recommendations:** Analysis of company sector prices over the last 3 months to provide figures that help decide whether to Hold, Buy, or Sell.
 
 
 ---
