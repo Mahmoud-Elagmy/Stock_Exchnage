@@ -13,7 +13,7 @@
 | UR-FR-05 | Browse Sector Funds             | The user shall be able to browse available sector funds and view their information.                                                    |
 | UR-FR-06 | View Stock Forecast             | The user shall be able to view stock forecast information provided by the external API.                                                |
 | UR-FR-07 | View Top Performing Stocks      | The user shall be able to view the five top-performing companies based on their stock price change.                                    |
-| UR-FR-08 | View Investment Recommendations | The user shall be able to view investment recommendations based on their available virtual balance and relevant company market data.   |
+| UR-FR-08 | View Investment Recommendations | The user shall be able to view investment recommendations based on analysis on the last 3 months of the prices.                        |
 | UR-FR-09 | View Transaction Confirmation   | The user shall receive confirmation after a successful simulated stock or sector fund transaction.                                     |
 
 ## 1.2. Non-Functional Requirements
@@ -97,12 +97,11 @@
 
 ### 2.1.6 Investment Recommendations
 
-| ID | Requirement | Description |
-|---|---|---|
-| SR-FR-40 | Retrieve User Balance for Recommendations | The system shall retrieve the user's current virtual balance when generating investment recommendations. |
-| SR-FR-41 | Retrieve Recommendation Market Data | The system shall retrieve the company market data required to generate investment recommendations. |
-| SR-FR-42 | Generate Balance-Based Recommendations | The system shall generate investment recommendations based on the user's available virtual balance, company market capitalization, and stock price change. |
-| SR-FR-43 | Display Recommendations | The system shall display the generated recommendations to the user. |
+| ID       | Requirement                                  | Description                                                                                    |
+| -------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| SR-FR-40 | Retrieve company symbol  for Recommendations | The system shall retrieve the company symbol to be sent to get API investment recommendations. |
+| SR-FR-41 | Retrieve Recommendation Market Data          | The system shall retrieve the analysis from API to be recommendations helping for him.         |
+| SR-FR-42 | Display Recommendations                      | The system shall display the analytical recommendations to the user.                           |
 
 ## 2.2. Non-Functional Requirements
 
