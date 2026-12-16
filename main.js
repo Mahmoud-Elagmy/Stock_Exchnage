@@ -145,16 +145,15 @@ async function getCachedPrices(symbols) {
 
     if (missing.length > 0) {
         try {
-            // Uncomment the 4 lines below once to fetch & save live prices into priceCache:
-            // const res = await fetch(`https://api.twelvedata.com/price?symbol=${missing.join(",")}&apikey=${Twelve_key}`);
-            // if (res.ok) {
-            //     const data = await res.json();
-            //     missing.forEach((sym) => {
-            //         const p = parseFloat(missing.length === 1 ? data.price : data[sym]?.price);
-            //         if (p) cache[sym] = { price: p, time: now };
-            //     });
-            //     localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(cache));
-            // }
+            const res = await fetch(`https://api.twelvedata.com/price?symbol=${missing.join(",")}&apikey=${Twelve_key}`);
+            if (res.ok) {
+                const data = await res.json();
+                missing.forEach((sym) => {
+                    const p = parseFloat(missing.length === 1 ? data.price : data[sym]?.price);
+                    if (p) cache[sym] = { price: p, time: now };
+                });
+                localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(cache));
+            }
         } catch (err) {
             console.warn("Using cached/fallback prices");
         }
