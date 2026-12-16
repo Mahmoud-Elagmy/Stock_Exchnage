@@ -398,8 +398,9 @@ The system uses external providers to retrieve stock market information:
 
 - **Financial Modeling Prep — Stock Quote API**
 - **Twelve Data API**
+- **Finnhub**
 
-The APIs provide current stock prices and other market data used to display stock information and process simulated investment operations.
+The APIs provide current stock prices, recommendations analytics and other market data used to display stock information and process simulated investment operations.
 
 <a id="business-logic"></a>
 
@@ -417,7 +418,7 @@ The APIs provide current stock prices and other market data used to display stoc
 
 - **Stock Forecast:** The API provides up to 50 companies with the highest change relative to their stock prices.
 
-- **Recommendations:** Company market capitalization and stock price change are being considered as recommendation factors.
+- **Recommendations:** Analysis on the companies sector prices for the last 3 months to provide numbers help to Hold, Buy or Sell.
 
 
 ---
