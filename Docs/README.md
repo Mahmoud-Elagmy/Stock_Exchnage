@@ -57,7 +57,7 @@ Market prices and related stock information are retrieved from external financia
 | Actor         | Role                                                                     |
 | ------------- | ------------------------------------------------------------------------ |
 | **User**      | Browses market information and performs simulated investment operations. |
-| **Stock API** | Supplies current prices and market data to the system.                   |
+| **Stock API** | Supplies current prices and market data to the system and analysis used for recommendations .                  |
 
 <a id="use-cases"></a>
 
