@@ -1,5 +1,3 @@
-
-https://mahmoud-elagmy.github.io/Stock_Exchnage/
 # Stock Market Simulation System
 
 A virtual stock market platform for exploring market data and practicing investment decisions without using real money or executing real trades.
@@ -59,7 +57,7 @@ Market prices and related stock information are retrieved from external financia
 | Actor         | Role                                                                     |
 | ------------- | ------------------------------------------------------------------------ |
 | **User**      | Browses market information and performs simulated investment operations. |
-| **Stock API** | Supplies current prices and market data to the system and analysis used for recommendations .                  |
+| **Stock API** | Supplies current prices and market data to the system.                   |
 
 <a id="use-cases"></a>
 
@@ -69,46 +67,38 @@ The following diagram summarizes the main interactions available to the user.
 
 ```mermaid
 flowchart LR
-    subgraph UserSide[" "]
-        direction TB
-        User([User])
-    end
+    User([User])
+    StockAPI([Stock API])
 
-    subgraph SMS["Stock Market Simulation System"]
+    subgraph SMS["Stock Exchange"]
         direction TB
-        Top([View Top Performing Stocks])
-        Balance([View / Update Balance])
-        Recs([View Stock Recommendations])
-        Funds([Browse Sector Funds])
+        UpdateBalance([Update Balance])
         Buy([Buy Company Stock])
         Invest([Invest in Sector Fund])
         Sell([Sell Owned Shares])
+        Top([View Top Performing Stocks])
+        Funds([Browse Sector Funds])
+        Recs([View Stock Recommendations])
         Forecast([View Stock Forecast])
+        Fetch([Fetch Current Prices])
     end
 
-    subgraph External["External Service"]
-        direction TB
-        Prices([Fetch Market Data])
-        API([Stock API])
-    end
-
-    User --- Top
-    User --- Balance
-    User --- Recs
-    User --- Funds
     User --- Buy
     User --- Invest
     User --- Sell
-    User --- Forecast
+    User --- Top
+    User --- Funds
+    User --- Recs
 
-    Top --- Prices
-    Recs --- Prices
-    Funds --- Prices
-    Buy --- Prices
-    Invest --- Prices
-    Sell --- Prices
-    Forecast --- Prices
-    Prices --- API
+    Buy -.->|"«include»"| UpdateBalance
+    Invest -.->|"«include»"| UpdateBalance
+    Sell -.->|"«include»"| UpdateBalance
+    Top -.->|"«include»"| Fetch
+    Forecast -.->|"«extend»"| Buy
+    Funds -.->|"«extend»"| Top
+
+    Fetch --- StockAPI
+    Recs --- StockAPI
 ```
 
 <a id="system-design"></a>
@@ -234,24 +224,22 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     actor User
-    participant System
-    participant StockAPI
-    participant Balance as Balance Service
+    participant SS as Stock Service
+    participant API as Stock API
+    participant BS as Balance Service
 
-    User->>System: buyStock(company, quantity)
-    System->>StockAPI: getCurrentPrice(company)
-    StockAPI-->>System: latest stock price
-    System->>Balance: check available balance
-    Balance-->>System: current balance
-    System->>System: calculate total cost
+    User->>SS: buy stock(company, quantity)
+    SS->>API: get current price(company)
+    API-->>SS: return stock price
+    SS->>SS: calculate total price
+    SS->>BS: check balance
+    BS-->>SS: return balance
 
-    alt Valid quantity and sufficient balance
-        System->>Balance: deduct purchase cost
-        System->>System: record transaction
-        System->>System: update share holding
-        System-->>User: purchase confirmation
-    else Validation or balance failure
-        System-->>User: show error
+    alt success
+        SS->>BS: update balance
+        SS-->>User: successful process
+    else fail
+        SS-->>User: fail process
     end
 ```
 
@@ -260,19 +248,16 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor User
-    participant System
-    participant StockAPI
-    participant Balance as Balance Service
+    participant SS as Stock Service
+    participant API as Stock API
+    participant BS as Balance Service
 
-    User->>System: sellShares(company, quantity)
-    System->>System: validate owned quantity
-    System->>StockAPI: getCurrentPrice(company)
-    StockAPI-->>System: latest stock price
-    System->>System: calculate sale value
-    System->>Balance: add sale value to balance
-    System->>System: record transaction
-    System->>System: update share holding
-    System-->>User: sale confirmation
+    User->>SS: sellShares(company, quantity)
+    SS->>API: get current price(company)
+    API-->>SS: return stock price
+    SS->>SS: calculate total price
+    SS->>BS: update balance
+    SS-->>User: successful process
 ```
 
 ### 4. Sector Fund Investment
@@ -280,25 +265,22 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor User
-    participant System
-    participant StockAPI
-    participant Balance as Balance Service
+    participant SS as Stock Service
+    participant API as Stock API
+    participant BS as Balance Service
 
-    User->>System: invest in fund
-    System->>System: get companies in fund
-    loop Each company in the fund
-        System->>StockAPI: getCurrentPrice(company)
-        StockAPI-->>System: latest stock price
-    end
-    System->>System: calculate total investment cost
-    System->>Balance: check available balance
-    alt Sufficient balance
-        System->>Balance: deduct investment cost
-        System->>System: record fund investment
-        System->>System: update share holdings
-        System-->>User: investment confirmation
-    else Insufficient balance
-        System-->>User: show balance error
+    User->>SS: invest in fund(fund, amount)
+    SS->>API: get current price(company)
+    API-->>SS: return stock price
+    SS->>SS: calculate total price
+    SS->>BS: check balance
+    BS-->>SS: return balance
+
+    alt success
+        SS->>BS: update balance
+        SS-->>User: successful process
+    else fail
+        SS-->>User: fail process
     end
 ```
 
@@ -307,29 +289,31 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor User
-    participant System
-    participant StockService
-    participant StockAPI
+    participant SS as Stock Service
+    participant API as Stock API
+    participant AA as Analysis API
 
-    User->>System: request market information
-    System->>StockService: request selected data
-
-    alt Stock forecast
-        StockService->>StockAPI: get forecast data
-        StockAPI-->>StockService: forecast data
-    else Top-performing stocks
-        StockService->>StockAPI: get top stocks data
-        StockAPI-->>StockService: stock data
-    else Sector funds
-        StockService->>StockAPI: get sector fund data
-        StockAPI-->>StockService: companies and prices
-    else Recommendations
-        StockService->>StockAPI: get analyst recommendations
-        StockAPI-->>StockService: recommendation ratings
+    alt view stock forecast
+        User->>SS: Forecast(company)
+        SS->>API: get price
+        API-->>SS: return price
+        SS-->>User: display Forecast
+    else view top performing
+        User->>SS: Top Stocks
+        SS->>API: get Top Stocks price
+        API-->>SS: return price
+        SS-->>User: display top stocks
+    else Browse Sector Funds
+        User->>SS: browse Sector Funds
+        SS->>API: get Sector Funds prices
+        API-->>SS: return price
+        SS-->>User: display Sector funds
+    else View Recommendations
+        User->>SS: Recommendation
+        SS->>AA: get recommendation data
+        AA-->>SS: return analyst ratings (Buy / Hold / Sell)
+        SS-->>User: Recommendation
     end
-
-    StockService-->>System: requested information
-    System-->>User: display results
 ```
 
 <a id="data-flow-diagram"></a>
