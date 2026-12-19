@@ -135,7 +135,9 @@ const API_key = "ESZ0eWODUe9RCcEpjjEfNDb0MwhDXJZo";
 const Twelve_key = "bcf86a3529c34a00acb2201114b2c6e8";
 const Finnhub = "dcgs3khr01qjuu3nlec0dcgs3khr01qjuu3nlecg";
 const PRICE_CACHE_KEY = "priceCache";
-const CACHE_TTL = 15 * 60 * 1000; // 15 minutes cache
+const CACHE_TTL = 60 * 1000;
+const FMP_TTL = 60 * 1000;
+const FINNHUB_TTL = 60 * 60 * 1000;
 
 // Reusable price cache helper for both Invest and Sell
 async function getCachedPrices(symbols) {
@@ -465,21 +467,25 @@ const topOnePrice = document.querySelector(".dashboard .box.top .topone .price")
 
 const icons = document.querySelectorAll(".sectors ul");
 
+let topPerformersChart;
+
 async function getTopPerformers() {
     if (!topPerformersCtx) return;
-    const cache = JSON.parse(localStorage.getItem("cache") || "null");
+    const cached = JSON.parse(localStorage.getItem("cache") || "null");
+    const isFresh = cached && Array.isArray(cached.data) && Date.now() - cached.time < FMP_TTL;
+
     let data;
-    if (cache) {
-        data = cache;
+    if (isFresh) {
+        data = cached.data;
     } else {
         const res = await fetch(`https://financialmodelingprep.com/stable/biggest-gainers?apikey=${API_key}`);
         if (!res.ok) return;
         data = await res.json();
-        localStorage.setItem("cache", JSON.stringify(data));
+        localStorage.setItem("cache", JSON.stringify({ data, time: Date.now() }));
     }
-    if (!Array.isArray(data) || data.length === 0) {
-        return;
-    }
+
+    if (!Array.isArray(data) || data.length === 0) return;
+
     const top5 = data.slice(0, 5);
 
     if (topOneLogo) {
@@ -492,6 +498,7 @@ async function getTopPerformers() {
         : top5[0].name;
     const status = top5[0].change > 0 ? "up" : "down";
     topOneChange.textContent = `${status === "up" ? "+" : ""}${top5[0].change.toFixed(2)}%`;
+    topOneChange.classList.remove("up", "down");
     topOneChange.classList.add(status);
     topOnePrice.textContent = `$${top5[0].price}`;
 
@@ -527,7 +534,8 @@ async function getTopPerformers() {
         }
     }
 
-    new Chart(topPerformersCtx, {
+    if (topPerformersChart) topPerformersChart.destroy();
+    topPerformersChart = new Chart(topPerformersCtx, {
         type: "line",
         data: {
             labels: top5.map((i) => (i.name.includes(",") ? i.name.slice(0, i.name.indexOf(",")) : i.symbol)),
@@ -545,20 +553,13 @@ async function getTopPerformers() {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                x: {
-                    grid: { color: "#333" },
-                    offset: true,
-                    ticks: { color: "#f4e8e8" }
-                },
-                y: {
-                    grid: { color: "#333" },
-                    offset: true,
-                    ticks: { color: "#f4e8e8" }
-                }
+                x: { grid: { color: "#333" }, offset: true, ticks: { color: "#f4e8e8" } },
+                y: { grid: { color: "#333" }, offset: true, ticks: { color: "#f4e8e8" } }
             }
         }
     });
 }
+
 getTopPerformers();
 
 function showPopup(message, isError = false) {
@@ -711,23 +712,23 @@ async function showSectorDetails(i) {
             }
         })
     })
-}
 
-sectorsContainer.querySelectorAll("button[data-sym]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-        const stock = list.find((c) => c.symbol === btn.dataset.sym);
-        const qty = Math.floor(Number(btn.parentElement.querySelector(".qinput").value));
-        const price = prices[stock.symbol] || 0;
-        if (!qty || qty < 0) return showPopup("Enter a valid quantity!", true);
-        if (!price || price * qty > balance) return showPopup("Insufficient balance!", true);
+    sectorsContainer.querySelectorAll("button[data-sym]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const stock = list.find((c) => c.symbol === btn.dataset.sym);
+            const qty = Math.floor(Number(btn.parentElement.querySelector(".qinput").value));
+            const price = prices[stock.symbol] || 0;
+            if (!qty || qty < 1) return showPopup("Enter a valid quantity!", true);
+            if (!price || price * qty > balance) return showPopup("Insufficient balance!", true);
 
-        balance -= price;
-        updateBalance(balance);
-        updateBalanceDisplay();
-        addShare(stock, qty, price);
-        showPopup(`Bought ${qty} ${stock.symbol} ($${price.toFixed(2)})`);
+            balance -= price * qty;
+            updateBalance(balance);
+            updateBalanceDisplay();
+            addShare(stock, qty, price);
+            showPopup(`Bought ${qty} ${stock.symbol} ($${(price * qty).toFixed(2)})`);
+        });
     });
-});
+}
 
 
 function initSectors() {
