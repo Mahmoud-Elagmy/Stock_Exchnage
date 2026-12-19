@@ -108,78 +108,83 @@ flowchart LR
 The class diagram below gives a simplified view of the system's main classes and their relationships.
 
 ```mermaid
+---
+config:
+  layout: elk
+---
 classDiagram
-    class User {
-        -int userId
-        -string name
-        -string email
-        +double balance
-        +updateBalance(amount)
-        +buyStock(stock, quantity)
-        +sellShares(stock, quantity)
-        +investInFund(fund, amount)
-    }
-
-    class Stock {
-        +int stockId
-        +string companyName
-        +getTopPerformingStocks()
-        +getRecommendations()
-    }
-
-    class SectorFund {
-        +int fundId
-        +string name
-        +string sector
-        +double currentValue
-    }
-
-    class FundInvestment {
-        +int investmentId
-        +double amount
-        +Date investmentDate
-    }
-
-    class ShareHolding {
-        +int holdingId
-        +int quantity
-        +double averagePrice
-    }
-
-    class StockTransaction {
-        +int transactionId
-        +string type
-        +int quantity
-        +double price
-        +Date date
-    }
-
-    class StockPrice {
-        +int priceId
-        +double price
-        +Date recordedAt
-    }
+    direction LR
 
     class StockForecast {
-        +int forecastId
-        +double currentPrice
-        +displayForecast()
+        + forecastId:int
+        + currentPrice: double
+        + displayForecast() void
     }
 
     class StockAPI {
-        +fetchCurrentPrice()
-        +fetchRecommendations()
+        + fetchCurrentPrice() List~StockPrice~
     }
 
-    User "1" --> "0..*" ShareHolding : owns
-    User "1" --> "0..*" StockTransaction : performs
-    User "1" --> "0..*" FundInvestment : makes
-    Stock "1" --> "0..*" StockPrice : has price records
-    Stock "1" --> "0..*" StockForecast : has forecast data
-    SectorFund "1" --> "0..*" FundInvestment : receives
+    class Stock {
+        + stockId: int
+        + companyName: string
+        +getTopPerformingStocks() void
+    }
+
+    class StockPrice {
+        + priceId: int
+        + price: double
+        + recordedAt: Date
+    }
+
+    class User {
+        - userId: int
+        - name: string
+        - email: string
+        + balance: double
+        + updateBalance(amount: double) void
+        + buyStock(stock: Stock, quantity: int) void
+        + sellShares(stock: Stock, quantity) void
+        + investInFund(fund: SectorFund, amount: double) void
+        + viewBalance-BasedRecommendations() List~Stock~
+    }
+
+    class StockTransaction {
+        + transactionId: int
+        + type: string
+        + quantity: int
+        + price: double
+        + date: Date
+    }
+
+    class ShareHolding {
+        + holdingId: int
+        + quantity: int
+        + averagePrice: double
+    }
+
+    class SectorFund {
+        + fundId: int
+        + name: string
+        + sector: string
+        + currentValue: double
+    }
+
+    class FundInvestment {
+        + investmentId: int
+        + amount: double
+        + investmentDate: Date
+    }
+
+    StockForecast "0..*" -- "1" Stock
+    Stock "1" *-- "0..*" StockPrice
+    Stock "1" *-- "0..*" StockTransaction
+    Stock "1" -- "0..*" ShareHolding
+    User "1" -- "0..*" StockTransaction
+    User "1" -- "0..*" ShareHolding
+    User "1" -- "0..*" FundInvestment
+    SectorFund "1" -- "0..*" FundInvestment
     StockAPI ..> StockPrice : fetches
-    Stock "1" --> "0..*" ShareHolding : has holdings
-    Stock "1" --> "0..*" StockTransaction : has transactions
 ```
 
 <a id="system-workflows"></a>
@@ -323,6 +328,10 @@ sequenceDiagram
 The following DFD illustrates how data moves between the user, system processes, data stores, and the external Sector API.
 
 ```mermaid
+---
+config:
+  layout: elk
+---
 flowchart LR
     User[User]
     SectorAPI[Sector API]
