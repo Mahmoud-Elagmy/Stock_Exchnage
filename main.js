@@ -131,7 +131,7 @@ const MARKET_CAPS = {
 };
 
 const API_key = "ESZ0eWODUe9RCcEpjjEfNDb0MwhDXJZo";
-const Twelve_key = "2250e69cbb2242b48928ff72a46d1611";
+const Twelve_key = "4e464cd9a4ef46338b7801bd6d66d881";
 const Finnhub = "dcgs3khr01qjuu3nlec0dcgs3khr01qjuu3nlecg";
 
 const priceMemory = {}; // resets automatically on every page refresh
