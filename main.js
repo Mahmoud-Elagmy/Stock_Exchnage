@@ -131,7 +131,7 @@ const MARKET_CAPS = {
 };
 
 const API_key = "ESZ0eWODUe9RCcEpjjEfNDb0MwhDXJZo";
-const Twelve_key = "bcf86a3529c34a00acb2201114b2c6e8";
+const Twelve_key = "2250e69cbb2242b48928ff72a46d1611";
 const Finnhub = "dcgs3khr01qjuu3nlec0dcgs3khr01qjuu3nlecg";
 
 // Always fetches fresh prices from Twelve Data (no localStorage cache)
