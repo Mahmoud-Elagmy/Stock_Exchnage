@@ -139,20 +139,19 @@ const priceMemory = {}; // resets automatically on every page refresh
 async function getCachedPrices(symbols) {
     const missing = symbols.filter((sym) => priceMemory[sym] === undefined);
 
-    if (missing.length > 0) {
-        try {
-            const res = await fetch(`https://api.twelvedata.com/price?symbol=${missing.join(",")}&apikey=${Twelve_key}`);
-            if (res.ok) {
-                const data = await res.json();
-                missing.forEach((sym) => {
-                    const p = parseFloat(missing.length === 1 ? data.price : data[sym]?.price);
-                    if (p) priceMemory[sym] = p;
-                });
+    await Promise.all(
+        missing.map(async (sym) => {
+            try {
+                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${Finnhub}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.c) priceMemory[sym] = data.c; // data.c = current price
+                }
+            } catch {
+                console.warn(`Fallback price used for ${sym}`);
             }
-        } catch (err) {
-            console.warn("Using fallback prices");
-        }
-    }
+        })
+    );
 
     const result = {};
     symbols.forEach((sym) => {
