@@ -134,26 +134,29 @@ const API_key = "ESZ0eWODUe9RCcEpjjEfNDb0MwhDXJZo";
 const Twelve_key = "2250e69cbb2242b48928ff72a46d1611";
 const Finnhub = "dcgs3khr01qjuu3nlec0dcgs3khr01qjuu3nlecg";
 
-// Always fetches fresh prices from Twelve Data (no localStorage cache)
-async function getCachedPrices(symbols) {
-    const result = {};
+const priceMemory = {}; // resets automatically on every page refresh
 
-    try {
-        const res = await fetch(`https://api.twelvedata.com/price?symbol=${symbols.join(",")}&apikey=${Twelve_key}`);
-        if (res.ok) {
-            const data = await res.json();
-            symbols.forEach((sym) => {
-                const p = parseFloat(symbols.length === 1 ? data.price : data[sym]?.price);
-                result[sym] = p || FALLBACK_PRICES[sym] || 0;
-            });
-            return result;
+async function getCachedPrices(symbols) {
+    const missing = symbols.filter((sym) => priceMemory[sym] === undefined);
+
+    if (missing.length > 0) {
+        try {
+            const res = await fetch(`https://api.twelvedata.com/price?symbol=${missing.join(",")}&apikey=${Twelve_key}`);
+            if (res.ok) {
+                const data = await res.json();
+                missing.forEach((sym) => {
+                    const p = parseFloat(missing.length === 1 ? data.price : data[sym]?.price);
+                    if (p) priceMemory[sym] = p;
+                });
+            }
+        } catch (err) {
+            console.warn("Using fallback prices");
         }
-    } catch (err) {
-        console.warn("Using fallback prices");
     }
 
+    const result = {};
     symbols.forEach((sym) => {
-        result[sym] = FALLBACK_PRICES[sym] || 0;
+        result[sym] = priceMemory[sym] ?? FALLBACK_PRICES[sym] ?? 0;
     });
     return result;
 }
